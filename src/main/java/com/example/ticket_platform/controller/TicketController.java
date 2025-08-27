@@ -78,6 +78,8 @@ public class TicketController {
     private ArticoloUtilizzatoRepository articoloUtilizzatoRepository;
     @Autowired
     private MagazzinoRepository magazzinoRepository;
+    @Autowired
+    private MagazzinoService magazzinoService;
 
     @ModelAttribute("currentUser")
     public String getCurrentUser(Principal principal) {
@@ -123,15 +125,12 @@ public class TicketController {
             ArticoliUsatiDTO articoliUsatiDTO = new ArticoliUsatiDTO();
             articoliUsatiDTO.setId(articolo.getId());
             articoliUsatiDTO.setArticolo(articolo);
-            articoliUsatiDTO.setId(articolo.getId());
-            if (ticket.getOperatore().getVanKit()
-                    .getArticoloByName(articolo.getName()).getQuantità() == 0
-                    || ticket.getOperatore().getVanKit()
-                            .getArticoloById(articolo.getId()).getQuantità() == null) {
+            articoliUsatiDTO.setCodice(articolo.getCodici());
+            if (magazzinoService.notZero(articolo, ticket) || magazzinoService.notNull(articolo, ticket)) {
                 articoliUsatiDTO.setQuantità(0);
             } else {
-                articoliUsatiDTO.setQuantità(ticket.getOperatore().getVanKit()
-                        .getArticoloById(articolo.getId()).getQuantità());
+                articoliUsatiDTO.setQuantità(magazzinoService
+                        .getArticoloByCodeList(articolo.getCodici(), ticket.getOperatore().getVanKit()).getQuantità());
             }
             articoliUsati.add(articoliUsatiDTO);
         }
@@ -278,7 +277,8 @@ public class TicketController {
         Magazzino vankitOperatore = magazzinoRepository.findByProprietario(operatore).get();
 
         for (ArticoliUsatiDTO articoliUsatiDTO : articoliUsatiWrapper.getArticoliUsati()) {
-            Articolo currentArticle = vankitOperatore.getArticoloById(articoliUsatiDTO.getId());
+            Articolo currentArticle = magazzinoService.getArticoloById(articoliUsatiDTO.getId(),
+                    vankitOperatore);
 
             if (currentArticle == null) {
                 redirectAttributes.addFlashAttribute("message",

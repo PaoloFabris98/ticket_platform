@@ -26,6 +26,7 @@ import com.example.ticket_platform.repository.UserRepository;
 import com.example.ticket_platform.repository.UserStatusRepository;
 import com.example.ticket_platform.service.ArticoloService;
 import com.example.ticket_platform.service.AuthoritiesService;
+import com.example.ticket_platform.service.MagazzinoService;
 import com.example.ticket_platform.service.TicketService;
 import com.example.ticket_platform.service.UserService;
 import com.example.ticket_platform.repository.ArticoloRepository;
@@ -54,6 +55,8 @@ public class CustomJdbcUserDetailsManager extends JdbcUserDetailsManager {
     private ArticoloService articoloService;
     @Autowired
     private ArticoloRepository articoloRepository;
+    @Autowired
+    private MagazzinoService magazzinoService;
 
     public CustomJdbcUserDetailsManager(DataSource dataSource, UserRepository userRepository,
             AuthoritiesRepository authoritiesRepository) {
@@ -127,16 +130,18 @@ public class CustomJdbcUserDetailsManager extends JdbcUserDetailsManager {
         if (sede != null) {
             List<Articolo> articoli = sede.getArticoli();
             for (Articolo articolo : magazzino.getArticoli()) {
+                Magazzino magazzinoSede = magazzinoRepository.findByName("Sede").get();
                 if (articoli.contains(articolo)) {
-                    Articolo articoloSede = sede.getArticoloById(articolo.getId());
-                    sede.getArticoloById(articolo.getId())
+
+                    Articolo articoloSede = magazzinoService.getArticoloByCodeList(articolo.getCodici(), magazzinoSede);
+                    magazzinoService.getArticoloByCodeList(articolo.getCodici(), magazzinoSede)
                             .setQuantità(articolo.getQuantità() + articoloSede.getQuantità());
                     magazzinoRepository.save(sede);
                 } else {
                     sede.getArticoli().add(articolo);
                     magazzinoRepository.save(sede);
-                    Articolo articoloSede = sede.getArticoloById(articolo.getId());
-                    sede.getArticoloById(articolo.getId())
+                    Articolo articoloSede = magazzinoService.getArticoloByCodeList(articolo.getCodici(), magazzinoSede);
+                    magazzinoService.getArticoloByCodeList(articolo.getCodici(), magazzinoSede)
                             .setQuantità(articolo.getQuantità() + articoloSede.getQuantità());
                     magazzinoRepository.save(sede);
                 }

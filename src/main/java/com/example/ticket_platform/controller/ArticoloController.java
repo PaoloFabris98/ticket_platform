@@ -25,6 +25,7 @@ import com.example.ticket_platform.model.dto.TempUser;
 import com.example.ticket_platform.repository.ArticoloRepository;
 import com.example.ticket_platform.repository.CodiceRepository;
 import com.example.ticket_platform.repository.MagazzinoRepository;
+import com.example.ticket_platform.service.ArticoloService;
 import com.example.ticket_platform.service.MagazzinoService;
 
 import jakarta.validation.Valid;
@@ -32,15 +33,17 @@ import jakarta.validation.Valid;
 @Controller
 public class ArticoloController {
     @Autowired
-    UtilityFunctions utilityFunctions;
+    private UtilityFunctions utilityFunctions;
     @Autowired
-    MagazzinoRepository magazzinoRepository;
+    private MagazzinoRepository magazzinoRepository;
     @Autowired
-    MagazzinoService magazzinoService;
+    private MagazzinoService magazzinoService;
     @Autowired
-    ArticoloRepository articoloRepository;
+    private ArticoloRepository articoloRepository;
     @Autowired
-    CodiceRepository codiceRepository;
+    private CodiceRepository codiceRepository;
+    @Autowired
+    private ArticoloService articoloService;
 
     @ModelAttribute("currentUser")
     public String getCurrentUser(Principal principal) {

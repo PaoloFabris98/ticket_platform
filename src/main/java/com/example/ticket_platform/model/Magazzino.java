@@ -57,24 +57,6 @@ public class Magazzino implements Serializable {
         this.articoli.add(articolo);
     }
 
-    public Articolo getArticoloById(Integer id) {
-        for (Articolo articolo : this.getArticoli()) {
-            if (articolo.getId() == id) {
-                return articolo;
-            }
-        }
-        return null;
-    }
-
-    public Articolo getArticoloByName(String name) {
-        for (Articolo articolo : this.getArticoli()) {
-            if (articolo.getName().equals(name)) {
-                return articolo;
-            }
-        }
-        return null;
-    }
-
     public Articolo getArticoloByCode(List<Codice> codiceT) {
         for (Articolo articolo : this.getArticoli()) {
             for (Codice codiceTemp : articolo.getCodici()) {
