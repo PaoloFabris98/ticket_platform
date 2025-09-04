@@ -170,7 +170,8 @@
                                 <th>Articolo</th>
                                 <th>Codice</th>
                                 <th>Quantità Disponibile</th>
-                                <th>Quantità Usata</th>
+                                <th>Quantità Scaricata</th>
+                                <th>Quantità Utilizzata</th>
                             </tr>
                             <tr>
                                 <th>
@@ -181,6 +182,7 @@
                                     <input type="text" id="searchCodeInput" class="form-control form-control-sm"
                                         placeholder="Cerca codice..." onkeyup="codeFilterTable()">
                                 </th>
+                                <th></th>
                                 <th></th>
                                 <th></th>
                             </tr>
@@ -199,6 +201,9 @@
                                 <td>
                                     <input type="number" min="0"
                                         th:field="*{articoliUsati[__${iterStat.index}__].quantitàUsata}" />
+                                </td>
+                                <td>
+                                    <span th:text="${articoloUsato.articolo.quantitàUsata}"></span>
                                 </td>
                             </tr>
                         </tbody>

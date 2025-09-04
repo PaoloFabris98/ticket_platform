@@ -120,6 +120,11 @@ public class TicketController {
         Magazzino magazzino = magazzinoRepository.findByProprietario(ticket.getOperatore()).get();
 
         List<ArticoliUsatiDTO> articoliUsati = new ArrayList<>();
+        List<ArticoloUtilizzato> articoliScaricati = new ArrayList<>();
+
+        for (ArticoloUtilizzato articolo : ticket.getArticoliUtilizzati()) {
+            articoliScaricati.add(articolo);
+        }
 
         for (Articolo articolo : magazzino.getArticoli()) {
             ArticoliUsatiDTO articoliUsatiDTO = new ArticoliUsatiDTO();
@@ -143,11 +148,13 @@ public class TicketController {
             model.addAttribute("ticket", ticket);
             model.addAttribute("magazzino", magazzino.getProprietario().getUsername());
             model.addAttribute("articoliUsatiWrapper", articoliUsatiWrapper);
+            model.addAttribute("articoliScaricati", articoliScaricati);
             return "ticket/ticket";
         } else {
             if (ticket.getOperatore().getUsername().equals(utilityFunctions.currentUser(principal).getUsername())) {
                 model.addAttribute(ticket);
                 model.addAttribute("articoliUsatiWrapper", articoliUsatiWrapper);
+                model.addAttribute("articoliScaricati", articoliScaricati);
                 return "ticket/ticket";
             } else {
                 return "redirect:/permissions_missing";
@@ -328,10 +335,20 @@ public class TicketController {
 
     @PostMapping("/deleteTicket/{id}")
     public String deleteTicket(@PathVariable Integer id, RedirectAttributes redirectAttributes) {
-        ticketRepository.delete(ticketService.getTicketById(id));
-        redirectAttributes.addFlashAttribute("message", "Il ticket è stato cancellato con successo");
-        redirectAttributes.addFlashAttribute("messageClass", "alert-success");
-        return "redirect:/index";
+
+        Ticket ticket = ticketService.getTicketById(id);
+
+        if (ticket.getArticoliUtilizzati().isEmpty()) {
+            ticketRepository.delete(ticket);
+            redirectAttributes.addFlashAttribute("message", "Il ticket è stato cancellato con successo");
+            redirectAttributes.addFlashAttribute("messageClass", "alert-success");
+            return "redirect:/index";
+        } else {
+            redirectAttributes.addFlashAttribute("message",
+                    "Non è possibile cancellare un ticket a cui sono assegnati degli articoli");
+            redirectAttributes.addFlashAttribute("messageClass", "alert-danger");
+            return "redirect:/index";
+        }
     }
 
     @PostMapping("/deleteTicketFile/{ticketId}/{fileId}")
