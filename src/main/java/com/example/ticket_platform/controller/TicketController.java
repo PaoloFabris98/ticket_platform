@@ -339,7 +339,7 @@ public class TicketController {
         Ticket ticket = ticketService.getTicketById(id);
 
         if (ticket.getArticoliUtilizzati().isEmpty()) {
-            ticketRepository.delete(ticket);
+            ticket.setStatus(statusRepository.findByStatus("CHIUSO"));
             redirectAttributes.addFlashAttribute("message", "Il ticket è stato cancellato con successo");
             redirectAttributes.addFlashAttribute("messageClass", "alert-success");
             return "redirect:/index";

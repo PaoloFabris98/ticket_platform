@@ -79,7 +79,10 @@ public class DataInitializer {
                 Status chiuso = new Status();
                 chiuso.setStatus("CHIUSO");
 
-                statusRepository.saveAll(Arrays.asList(aperto, inCorso, chiuso));
+                Status cancellato = new Status();
+                cancellato.setStatus("CANCELLATO");
+
+                statusRepository.saveAll(Arrays.asList(aperto, inCorso, chiuso, cancellato));
             }
 
             if (!clienteRepository.findByNome("Boolean").isPresent()) {

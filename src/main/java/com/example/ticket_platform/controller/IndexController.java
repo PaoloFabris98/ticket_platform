@@ -98,6 +98,8 @@ public class IndexController {
                         continue;
                     }
                     allTicketFiltered.add(ticket);
+                } else if (ticket.getStatus().getStatus().equals("CANCELLATO")) {
+                    continue;
                 } else {
                     allTicketFiltered.add(ticket);
                 }
