@@ -32,4 +32,5 @@ build/
 ### VS Code ###
 .vscode/
 
-**/application.properties
+# Escludi file di configurazione sensibili
+src/main/resources/application.properties
